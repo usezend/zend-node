@@ -10,6 +10,10 @@ export interface EmailAttachment {
 export interface SendEmailOptions {
   from: string;
   to: string;
+  /** Addresses to copy. At most 50 recipients across to, cc and bcc. */
+  cc?: string | string[];
+  /** Addresses to copy without the other recipients seeing them. */
+  bcc?: string | string[];
   subject: string;
   html: string;
   text?: string;
@@ -21,6 +25,8 @@ export interface Email {
   status?: string;
   from?: string;
   to?: string;
+  cc?: string[];
+  bcc?: string[];
   subject?: string;
   html?: string;
   text?: string;

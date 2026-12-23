@@ -17,6 +17,26 @@ describe('Emails', () => {
     expect((fetchFn.mock.calls[0][1] as RequestInit).method).toBe('POST');
   });
 
+  it('send passes cc and bcc through, as one address or a list', async () => {
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ id: 'e1', cc: ['c@y.com', 'd@y.com'], bcc: ['e@y.com'] }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchFn);
+
+    const res = await new Emails(client()).send({
+      from: 'a@x.com',
+      to: 'b@y.com',
+      cc: ['c@y.com', 'd@y.com'],
+      bcc: 'e@y.com',
+      subject: 'hi',
+      html: '<p>ok</p>',
+    });
+
+    const body = JSON.parse((fetchFn.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.cc).toEqual(['c@y.com', 'd@y.com']);
+    expect(body.bcc).toBe('e@y.com');
+    expect(res.data?.cc).toEqual(['c@y.com', 'd@y.com']);
+    expect(res.data?.bcc).toEqual(['e@y.com']);
+  });
+
   it('get GETs /email/messages/:id', async () => {
     const fetchFn = vi.fn(async () => new Response(JSON.stringify({ id: 'e1' }), { status: 200 }));
     vi.stubGlobal('fetch', fetchFn);
